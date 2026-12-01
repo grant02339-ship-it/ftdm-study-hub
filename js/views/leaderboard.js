@@ -4,7 +4,7 @@ import { h, icon, box } from '../ui.js';
 import { fetchBoard, dedupeRows, sortRows, filterRows, isMe, timeAgo, eventShort } from '../leaderboard.js';
 import { openJoinSheet } from '../lb-join.js';
 
-let mode = 'week';     // 'week' | 'ready', remembered for the session
+let mode = 'week';     // 'week' | 'all' | 'ready', remembered for the session
 let scope = 'all';     // 'all' | 'mine'
 
 const MEDAL = ['gold', 'silver', 'bronze'];
@@ -15,8 +15,8 @@ function rowEl(r, i, me, sortMode) {
   name.textContent = r.name;
   const evName = h('small', { class: 'lb-ev' });
   evName.textContent = eventShort(r.event) || 'DECA';
-  const val = sortMode === 'ready' ? `${r.readiness}%` : String(r.weekQuestions);
-  const unit = sortMode === 'ready' ? 'ready' : 'this week';
+  const val = sortMode === 'ready' ? `${r.readiness}%` : (sortMode === 'all' ? r.totalAnswered : r.weekQuestions).toLocaleString('en-US');
+  const unit = sortMode === 'ready' ? 'ready' : sortMode === 'all' ? 'all time' : 'this week';
   return h('li', { class: `lb-row${me ? ' me' : ''}${medal ? ` ${medal}` : ''}` },
     h('span', { class: 'lb-rank num', 'aria-label': `Rank ${i + 1}` }, String(i + 1)),
     h('div', { class: 'lb-who' },
@@ -39,7 +39,7 @@ export function render(el, params, ctx) {
     options.map(([v, text]) => h('label', null,
       h('input', { type: 'radio', name, value: v, checked: v === value, onchange: () => onPick(v) }),
       h('span', null, text))));
-  const modeSeg = pick('lb-mode', 'Rank by', [['week', 'Most studied this week'], ['ready', 'Most ready']], mode, v => { mode = v; paint(); });
+  const modeSeg = pick('lb-mode', 'Rank by', [['week', 'This week'], ['all', 'All time'], ['ready', 'Most ready']], mode, v => { mode = v; paint(); });
   const chips = h('div', { class: 'lb-chips', role: 'radiogroup', 'aria-label': 'Events' },
     [['all', 'All events'], ['mine', 'My event']].map(([v, text]) => h('label', { class: 'lb-chip' },
       h('input', { type: 'radio', name: 'lb-scope', value: v, checked: v === scope, onchange: () => { scope = v; paint(); } }),

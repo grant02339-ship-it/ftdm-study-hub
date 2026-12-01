@@ -80,7 +80,8 @@ function ring(pct, label) {
       fill.style.strokeDashoffset = String(target);
       const start = performance.now();
       (function step(now) {
-        const p = Math.min((now - start) / 1600, 1), e = 1 - Math.pow(1 - p, 4);
+        // The first frame's timestamp can be slightly earlier than `start`; clamp so the count never shows -1%.
+        const p = Math.min(Math.max((now - start) / 1600, 0), 1), e = 1 - Math.pow(1 - p, 4);
         num.textContent = `${Math.round(pct * e)}%`;
         if (p < 1 && el.isConnected) requestAnimationFrame(step);
         else num.textContent = `${pct}%`;

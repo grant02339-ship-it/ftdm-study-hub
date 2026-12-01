@@ -64,10 +64,11 @@ export function shouldSend({ optIn, online, lastSent, now, force = false }) {
 const ev = id => { const e = eventById(id); return e ? e.short : ''; };
 export const eventShort = ev;
 
-// Rows of one tab, best first. mode: 'week' (questions this week) or 'ready' (readiness).
-// Ties fall back to the other number, then the name, so the order never jumps around.
+// Rows of one tab, best first. mode: 'week' (questions this week), 'all' (questions all time) or 'ready' (readiness).
+// Ties fall back to a second number, then the name, so the order never jumps around.
+const SORT_KEYS = { week: ['weekQuestions', 'readiness'], all: ['totalAnswered', 'readiness'], ready: ['readiness', 'weekQuestions'] };
 export function sortRows(rows, mode) {
-  const [a, b] = mode === 'ready' ? ['readiness', 'weekQuestions'] : ['weekQuestions', 'readiness'];
+  const [a, b] = SORT_KEYS[mode] || SORT_KEYS.week;
   return rows.slice().sort((x, y) => y[a] - x[a] || y[b] - x[b] || x.name.localeCompare(y.name));
 }
 // One row per name (case and spacing ignored): the same student can end up with two rows after a
