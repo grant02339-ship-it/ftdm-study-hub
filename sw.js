@@ -1,7 +1,7 @@
 // Cache-first service worker. The precache list is generated: run
 // `python3 scripts/build_precache.py` after changing any file under app/.
 /*PRECACHE_START*/
-const VERSION = "ea0beaff1e62";
+const VERSION = "09e8c2eeca2f";
 const PRECACHE = [
   "./index.html",
   "./css/app.css",

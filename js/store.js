@@ -184,7 +184,8 @@ export function ensureLeaderboardId(state) {
   if (!ID_RE.test(lb.id || '')) {
     let id = '';
     try { id = globalThis.crypto.randomUUID(); } catch (e) { /* older browsers: fall back below */ }
-    if (!ID_RE.test(id)) id = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.floor(Math.random() * 16); return (c === 'x' ? r : (r & 3) | 8).toString(16); });
+    // The id is what lets a phone change its own row, so it must be unguessable.
+    if (!ID_RE.test(id)) id = [...globalThis.crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
     lb.id = id;
   }
   return lb.id;

@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Only this app's own files run, and it can only talk to the leaderboard. scripts/check_offline.py checks the hash of the inline script. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vI5QnbgFugt+Vn+c16WNDrVugtwwxbPpRwG2EPXRBtU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; font-src 'self'; connect-src 'self' script.google.com script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DECA Study Buddy</title>
 <meta name="description" content="Study for the DECA Financial Services Team Decision Making exam, offline.">

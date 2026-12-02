@@ -35,9 +35,11 @@ export function liveStreakAt(streak, now) {
 }
 
 // The name shown on the board: the nickname, else the student's name. '' when neither is set.
+// Leading = + - @ ' are dropped, as the sheet script does: there they could run as a spreadsheet formula.
 export function boardName(state) {
   const lb = state.leaderboard || {};
-  return cleanName(String(lb.nickname || '').replace(/[<>]/g, '')) || cleanName(String((state.settings || {}).name || '').replace(/[<>]/g, ''));
+  const clean = v => cleanName(String(v || '').replace(/[<>]/g, '').replace(/^[\s=+\-@']+/, ''));
+  return clean(lb.nickname) || clean((state.settings || {}).name);
 }
 
 // The JSON the server stores, or null when there's nothing valid to send (no name, no id, no chapter).
