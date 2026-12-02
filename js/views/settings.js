@@ -218,6 +218,9 @@ export function render(el, params, ctx) {
       h('div', { class: 'group' }, h('div', { class: 'row' }, h('div', { class: 'ico' }, ICON.info()),
         h('div', { class: 't' }, 'DECA Study Buddy', h('small', null, `Version ${APP_VERSION} · Works offline`))), updBtn),
       note('An independent study app for DECA Team Decision Making exams. Not affiliated with or endorsed by DECA Inc. Practice questions are original.')]),
+    box('Your privacy', null, [
+      h('p', { class: 'st-privacy' }, 'We will never sell your data or share it outside the app.'),
+      note('Your answers and progress stay on this device. If you join the leaderboard, your nickname, chapter, event and study stats are kept in a private Google Sheet that only the app’s developer can open, and students in your chapter see them on the board. Your chapter is only used for the leaderboard.')]),
     h('div', { class: 'st-credit' },
       h('span', null, 'Developed by'),
       h('img', { src: 'icons/prov.svg', alt: 'PROV Software', width: '210', height: '46' })));

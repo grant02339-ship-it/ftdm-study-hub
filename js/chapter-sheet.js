@@ -56,7 +56,11 @@ export function openChapterSheet(ctx, onDone, { skipLabel = 'Not now' } = {}) {
     h('div', { class: 'lbj-ico', 'aria-hidden': 'true' }, icon('trophy')),
     h('h2', { class: 'lt' }, 'Where’s your chapter?'),
     h('p', { class: 'lbj-lede' }, 'Leaderboards are by chapter, so you’re ranked with your own DECA chapter. Without a chapter, you won’t be on a leaderboard.'),
-    schoolRow, cityRow, stateRow, err,
+    ctx.state.leaderboard.optIn && !chapterKey(cur)
+      ? h('p', { class: 'ch-saved' }, 'Your progress is saved. Add your chapter and you’ll be back on the board with the same scores.') : null,
+    schoolRow, cityRow, stateRow,
+    h('p', { class: 'ch-use' }, 'We only use this for your chapter’s leaderboard. We’ll never sell it or share it outside the app.'),
+    err,
     h('button', { class: 'cta', type: 'submit' }, 'Save chapter'),
     h('button', { class: 'nm-skip', type: 'button', onclick: () => close() }, skipLabel));
   close = openSheet(content, { label: 'Your DECA chapter', onClose: () => { if (onDone) onDone(saved); } });

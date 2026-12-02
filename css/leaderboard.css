@@ -89,3 +89,6 @@
 .lbj-ch{width:100%;cursor:pointer;font:inherit;color:inherit}
 .lbj-ch-name{flex:1;min-width:0;text-align:right;font:600 16px var(--round);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-chapter{max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-use{margin:12px 4px 0;color:var(--text2);font-size:13.5px;line-height:1.45}
+.ch-saved{margin:14px 0 0;padding:12px 14px;border-radius:var(--r-box);background:var(--orange-dim);color:var(--text);font-size:14.5px;line-height:1.4}
+.st-privacy{margin:2px 4px 0;color:var(--text);font:600 16px/1.4 var(--round)}
