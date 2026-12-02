@@ -10,6 +10,8 @@ import { onOfflineStatus, offlineLabel, checkForUpdate, updateNow, updateWaiting
 import { APP_VERSION } from '../version.js';
 import { optOut, boardName } from '../leaderboard.js';
 import { SHARED_TEXT } from '../lb-join.js';
+import { openChapterSheet } from '../chapter-sheet.js';
+import { chapterKey, chapterLabel } from '../chapter.js';
 
 let status = null; // {text, kind} shown once after a re-render
 
@@ -87,6 +89,7 @@ export function render(el, params, ctx) {
     if (lbSwitch.checked) {
       if (!boardName(ctx.state)) { lbSwitch.checked = false; showLb('Add a nickname first, so others can see who you are.', 'bad'); nick.focus(); return; }
       if (nameError(boardName(ctx.state))) { lbSwitch.checked = false; showLb(nameError(boardName(ctx.state)), 'bad'); nick.focus(); return; }
+      if (!chapterKey(ctx.state.settings.chapter)) { lbSwitch.checked = false; showLb('Add your chapter first. Leaderboards are by chapter.', 'bad'); editChapter(); return; }
       lb.optIn = true; lb.asked = true; lb.lastSent = 0;
       ensureLeaderboardId(ctx.state);
       ctx.save();
@@ -107,6 +110,13 @@ export function render(el, params, ctx) {
     lbSwitch.checked = false;
     showLb(removed ? 'You’ve been removed from the leaderboard.' : 'Couldn’t reach the leaderboard. Check your connection and try again.', removed ? 'good' : 'bad');
   } }, h('div', { class: 'ico' }, icon('trophy')), h('div', { class: 't' }, 'Remove me from the leaderboard', h('small', null, 'Deletes your entry and stops sharing')));
+  const chapterVal = h('span', { class: 'val st-chapter' }, chapterLabel(ctx.state.settings.chapter) || 'Not set');
+  function editChapter() {
+    openChapterSheet(ctx, saved => { if (saved) { chapterVal.textContent = chapterLabel(ctx.state.settings.chapter); showLb('Chapter saved.', 'good'); } });
+  }
+  const chapterRow = h('button', { class: 'row', type: 'button', onclick: editChapter },
+    h('div', { class: 'ico' }, icon('home')), h('div', { class: 't' }, 'Chapter'), chapterVal,
+    h('span', { class: 'chev', 'aria-hidden': 'true' }, icon('chevron')));
   const seeBoard = h('a', { class: 'row', href: '#/leaderboard' }, h('div', { class: 'ico' }, icon('trophy')),
     h('div', { class: 't' }, 'View leaderboard'), h('span', { class: 'chev', 'aria-hidden': 'true' }, icon('chevron')));
 
@@ -191,7 +201,7 @@ export function render(el, params, ctx) {
       h('div', { class: 'group st-group' },
         h('label', { class: 'st-row', for: 'st-lb' }, h('span', { class: 'st-label' }, 'Join the leaderboard'), lbSwitch),
         h('label', { class: 'st-row', for: 'st-nick' }, h('span', { class: 'st-label' }, 'Nickname'), nick)),
-      h('div', { class: 'group lb-set-rows' }, seeBoard, removeBtn),
+      h('div', { class: 'group lb-set-rows' }, chapterRow, seeBoard, removeBtn),
       lbStatus,
       note(`Shared: ${SHARED_TEXT} Turning this off removes you from the board.`)]),
     box('Video lessons', null, [

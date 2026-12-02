@@ -10,6 +10,8 @@ import { initOffline, routeChanged } from './offline.js';
 import { syncScore } from './leaderboard.js';
 import { openJoinSheet } from './lb-join.js';
 import { shouldShowInstallGuide, openInstallGuide } from './install-guide.js';
+import { openChapterSheet } from './chapter-sheet.js';
+import { chapterKey } from './chapter.js';
 
 // tab: which nav item lights up. param: name of the first path segment after the route.
 // sheet: rendered in a sheet over the current page instead of replacing it.
@@ -207,7 +209,7 @@ async function route() {
   if (token === navToken) routeChanged();
 }
 
-/* ---------- Worldwide leaderboard ---------- */
+/* ---------- Chapter leaderboard ---------- */
 // One-time invitation on Home, after the name and event steps. Marked asked as soon as it opens.
 function askLeaderboard() {
   const lb = ctx.state.leaderboard;
@@ -215,6 +217,12 @@ function askLeaderboard() {
   lb.asked = true;
   ctx.save();
   openJoinSheet(ctx, joined => { if (joined && parseHash(location.hash).name === 'home') route(); });
+}
+// Leaderboards are per chapter: until a chapter is saved, every app open asks for it once, then the
+// leaderboard invitation follows. Without a chapter the student isn't uploaded or shown on any board.
+function afterSetup() {
+  if (chapterKey(ctx.state.settings.chapter) || sheet) { askLeaderboard(); return; }
+  openChapterSheet(ctx, () => { if (parseHash(location.hash).name === 'home') route().then(() => setTimeout(askLeaderboard, 400)); else askLeaderboard(); });
 }
 // Upload on app open, when the app comes back to the front, and when the connection returns.
 window.addEventListener('online', () => ctx.syncScore());
@@ -234,15 +242,15 @@ if (firstLaunch) {
   showNameStep({ step: 'Step 1 of 2', onDone(name) {
     ctx.state.settings.name = name;
     ctx.state.settings.askedName = 1;
-    showEventPicker(ev => { ctx.state.settings.seenEventPrompt = 1; ctx.setEvent(ev.id); route().then(() => setTimeout(askLeaderboard, 700)); }, { step: 'Step 2 of 2', name });
+    showEventPicker(ev => { ctx.state.settings.seenEventPrompt = 1; ctx.setEvent(ev.id); route().then(() => setTimeout(afterSetup, 700)); }, { step: 'Step 2 of 2', name });
   } });
 } else {
   // Existing students without a name are asked once, then see the one-time event sheet if it's pending.
   const needName = !ctx.state.settings.name && !ctx.state.settings.askedName;
   route().then(() => {
     const announce = () => {
-      if (prompt) openEventAnnouncement(ctx, () => { route(); askLeaderboard(); });
-      else askLeaderboard();
+      if (prompt) openEventAnnouncement(ctx, () => { route(); afterSetup(); });
+      else afterSetup();
     };
     if (!needName) { announce(); return; }
     ctx.state.settings.askedName = 1;

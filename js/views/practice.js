@@ -122,7 +122,7 @@ export function render(el, params, ctx) {
     quick,
     data.EVENT.noExam ? null : customTestBox(lvl, Math.min(100, QUESTIONS.filter(q => BLUEPRINT[q.area] && BLUEPRINT[q.area][level]).length || QUESTIONS.length)),
     box('Leaderboard', null, [h('div', { class: 'group' },
-      row('#/leaderboard', icon('trophy'), 'Worldwide leaderboard', state.leaderboard.optIn ? 'See where you rank this week' : 'See who’s studying the most this week'))]),
+      row('#/leaderboard', icon('trophy'), 'Chapter leaderboard', state.leaderboard.optIn ? 'See where you rank in your chapter' : 'See who’s studying the most in your chapter'))]),
     box('Quiz by area', seg, h('div', { class: 'group' }, [...areaRows, ...soon]), { class: 'pr-areas' }),
     box('Mock exam history', history.length ? `${history.length} taken` : null, historyBody));
 }

@@ -1,5 +1,6 @@
 // Progress state: load/save (never throws), record answers, export/import backups.
 import { EVENTS, DEFAULT_EVENT } from '../data/events.js';
+import { cleanChapter } from './chapter.js';
 export const STORAGE_KEY = 'ftdm.v1';
 export const BAD_BACKUP = "That file isn't a DECA Study Buddy backup.";
 
@@ -10,7 +11,7 @@ export function defaultState() {
     cards: {},     // cid -> {known, seen, last (ms)}
     exams: [],     // [{date, level, score, byArea}]
     activeExam: null,
-    settings: { event: DEFAULT_EVENT, level: 'district', confDate: null, theme: 'auto', narrate: true, reelSpeed: 1.25, seenEventPrompt: 0, name: '', askedName: 0 },
+    settings: { event: DEFAULT_EVENT, level: 'district', confDate: null, theme: 'auto', narrate: true, reelSpeed: 1.25, seenEventPrompt: 0, name: '', askedName: 0, chapter: null },
     streak: { count: 0, lastDay: null },
     watched: {},      // videoId -> ms when the reel was finished (ended or 80% viewed)
     read: {},         // lessonId -> ms the lesson was last opened
@@ -19,7 +20,7 @@ export function defaultState() {
     plan: null,       // {date, event, tasks:[{id, title, sub, min, href, n?, video?, lesson?}]} for today
     activity: {},     // 'YYYY-MM-DD' -> questions answered that local day (last 60 days)
     // Chapter leaderboard: opt-in only. id is made on first join (ensureLeaderboardId); cache holds the last board fetched.
-    leaderboard: { optIn: false, nickname: '', id: '', asked: false, lastSent: 0, cache: { rows: [], at: 0 } },
+    leaderboard: { optIn: false, nickname: '', id: '', asked: false, lastSent: 0, cache: { rows: [], at: 0, chapter: '' } },
   };
 }
 
@@ -170,7 +171,10 @@ function fixLeaderboard(v) {
     id: typeof v.id === 'string' && ID_RE.test(v.id) ? v.id : '',
     asked: v.asked === true,
     lastSent: fin(v.lastSent) && v.lastSent >= 0 ? v.lastSent : 0,
-    cache: { rows: Array.isArray(c.rows) ? c.rows.slice(0, 500).map(cleanBoardRow).filter(Boolean) : [], at: fin(c.at) && c.at >= 0 ? c.at : 0 },
+    // The saved board belongs to one chapter; a board saved before chapters existed is dropped.
+    cache: typeof c.chapter === 'string' && c.chapter
+      ? { rows: Array.isArray(c.rows) ? c.rows.slice(0, 500).map(cleanBoardRow).filter(Boolean) : [], at: fin(c.at) && c.at >= 0 ? c.at : 0, chapter: c.chapter.slice(0, 100) }
+      : { rows: [], at: 0, chapter: '' },
   };
 }
 
@@ -199,6 +203,7 @@ function fixSettings(s) {
     seenEventPrompt: s.seenEventPrompt === 1 || s.seenEventPrompt === true ? 1 : 0,
     name: cleanName(s.name),
     askedName: s.askedName === 1 || s.askedName === true ? 1 : 0,
+    chapter: cleanChapter(s.chapter),
   };
   if (typeof s.confName === 'string') out.confName = s.confName.slice(0, 60);
   return out;

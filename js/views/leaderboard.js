@@ -1,8 +1,10 @@
-// Chapter leaderboard (#/leaderboard): most studied this week / most ready, filterable to your event.
+// Chapter leaderboard (#/leaderboard): only students in your chapter; this week / all time / most ready, filterable to your event.
 // Names come from other students: every one is set with textContent (via h() text nodes), never as markup.
 import { h, icon, box } from '../ui.js';
 import { fetchBoard, dedupeRows, sortRows, filterRows, isMe, timeAgo, eventShort } from '../leaderboard.js';
 import { openJoinSheet } from '../lb-join.js';
+import { openChapterSheet } from '../chapter-sheet.js';
+import { chapterKey, chapterLabel } from '../chapter.js';
 
 let mode = 'week';     // 'week' | 'all' | 'ready', remembered for the session
 let scope = 'all';     // 'all' | 'mine'
@@ -28,7 +30,22 @@ function rowEl(r, i, me, sortMode) {
 export function render(el, params, ctx) {
   const { state } = ctx;
   const myEvent = state.settings.event;
-  let board = { rows: dedupeRows(state.leaderboard.cache.rows), at: state.leaderboard.cache.at };
+  const rerender = () => { if (el.isConnected) { el.replaceChildren(); render(el, params, ctx); } };
+  const editChapter = () => openChapterSheet(ctx, saved => { if (saved) rerender(); });
+  const chapter = chapterKey(state.settings.chapter);
+  if (!chapter) {
+    el.append(
+      h('h1', { class: 'lt' }, 'Leaderboard'),
+      h('p', { class: 'sub' }, 'Each DECA chapter has its own leaderboard.'),
+      box('Rankings', null, h('div', { class: 'lb-state' },
+        h('div', { class: 'ico lb-state-ico' }, icon('trophy')),
+        h('p', { class: 'lb-big' }, 'Add your chapter to see your leaderboard.'),
+        h('p', { class: 'lb-sub' }, 'You’ll only see, and be ranked with, students from your chapter.'),
+        h('button', { class: 'cta lb-retry', type: 'button', onclick: editChapter }, 'Add your chapter')), { class: 'lb-box' }));
+    return;
+  }
+  const cached = state.leaderboard.cache.chapter === chapter ? state.leaderboard.cache : { rows: [], at: 0 };
+  let board = { rows: dedupeRows(cached.rows), at: cached.at };
   let phase = board.at ? 'ready' : 'loading';   // loading | ready | error
   let stale = false;                            // showing the saved board because a refresh failed or we're offline
   const live = h('p', { class: 'sr-only', role: 'status', 'aria-live': 'polite' });
@@ -66,7 +83,7 @@ export function render(el, params, ctx) {
     if (!all.length) {
       body.replaceChildren(h('div', { class: 'lb-state' },
         h('div', { class: 'ico lb-state-ico' }, icon('trophy')),
-        h('p', { class: 'lb-big' }, 'No one has joined yet. Be the first!'),
+        h('p', { class: 'lb-big' }, 'No one from your chapter has joined yet. Be the first!'),
         state.leaderboard.optIn ? null : h('button', { class: 'cta lb-retry', type: 'button', onclick: join }, 'Join the leaderboard')));
     } else if (!rows.length) {
       body.replaceChildren(h('div', { class: 'lb-state' },
@@ -107,12 +124,13 @@ export function render(el, params, ctx) {
   const joinRow = state.leaderboard.optIn ? null
     : h('button', { class: 'row', type: 'button', onclick: join },
       h('div', { class: 'ico' }, icon('trophy')),
-      h('div', { class: 't' }, 'Join the leaderboard', h('small', null, 'Share your first name or a nickname, and your study stats')),
+      h('div', { class: 't' }, 'Join the leaderboard', h('small', null, 'Get ranked with your chapter')),
       h('span', { class: 'chev', 'aria-hidden': 'true' }, icon('chevron')));
 
   el.append(
     h('h1', { class: 'lt' }, 'Leaderboard'),
-    h('p', { class: 'sub' }, 'DECA Study Buddy students everywhere who joined, ranked by what they’ve studied.'),
+    h('p', { class: 'sub lb-chapter' }, h('span', null, chapterLabel(state.settings.chapter)),
+      h('button', { class: 'link lb-change', type: 'button', onclick: editChapter }, 'Change')),
     box('Rankings', null, [modeSeg, chips, body, foot, live], { class: 'lb-box' }),
     ...(joinRow ? [box(null, null, [h('div', { class: 'group' }, joinRow)], { label: 'Join' })] : []));
   paint();

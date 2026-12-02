@@ -78,3 +78,14 @@
 .ig-steps{margin:16px 0 18px;padding:14px 14px 14px 34px;border-radius:var(--r-box);background:var(--panel);text-align:left;
   font-size:15px;line-height:1.6;color:var(--text)}
 .ig-steps b{color:var(--orange)}
+
+/* Chapter sheet */
+.ch .lbj-field{margin-top:10px}
+.ch .lbj-field:first-of-type{margin-top:18px}
+.ch-select{cursor:pointer;text-align-last:right;padding-right:2px}
+.ch-select option{color:#000}
+.lb-chapter{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.lb-change{border:0;background:none;padding:0;cursor:pointer;color:var(--orange);font:600 15px var(--round)}
+.lbj-ch{width:100%;cursor:pointer;font:inherit;color:inherit}
+.lbj-ch-name{flex:1;min-width:0;text-align:right;font:600 16px var(--round);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-chapter{max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

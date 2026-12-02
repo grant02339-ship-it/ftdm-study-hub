@@ -1,6 +1,7 @@
 // Chapter leaderboard: pure helpers (payload, throttle, sorting) and the network calls.
 // Sharing is opt-in. Every network failure is silent for syncing and returned as a result for the screen.
 import { checkName } from './namefilter.js';
+import { chapterKey, chapterLabel } from './chapter.js';
 import { LEADERBOARD_URL } from './config.js';
 import { cleanName, cleanBoardRow, ensureLeaderboardId, localDay } from './store.js';
 import { readiness } from './progress.js';
@@ -39,16 +40,19 @@ export function boardName(state) {
   return cleanName(String(lb.nickname || '').replace(/[<>]/g, '')) || cleanName(String((state.settings || {}).name || '').replace(/[<>]/g, ''));
 }
 
-// The JSON the server stores, or null when there's nothing valid to send (no name, no id).
+// The JSON the server stores, or null when there's nothing valid to send (no name, no id, no chapter).
+// Students without a chapter can't be on the board: boards are per chapter.
 export function buildPayload(state, eventId, readinessPct, now) {
   const name = boardName(state);
   const lb = state.leaderboard || {};
-  if (!name || !ID_RE.test(lb.id || '') || !checkName(name).ok) return null;
+  const chapter = chapterKey((state.settings || {}).chapter);
+  if (!name || !ID_RE.test(lb.id || '') || !checkName(name).ok || !chapter) return null;
   const pct = Number.isFinite(readinessPct) ? Math.max(0, Math.min(100, Math.round(readinessPct))) : 0;
   let total = 0;
   for (const a of Object.values(state.answers || {})) total += Number.isInteger(a && a.n) ? a.n : 0;
   return {
     id: lb.id, name, event: eventById(eventId) ? eventId : '',
+    chapter, chapterName: chapterLabel(state.settings.chapter),
     readiness: pct, weekQuestions: weekQuestions(state.activity, now),
     streak: liveStreakAt(state.streak, now), totalAnswered: Math.min(100000, total),
   };
@@ -171,11 +175,14 @@ export async function syncScore(ctx, opts = {}) {
  */
 export async function fetchBoard(ctx, opts = {}) {
   const fetchFn = opts.fetchFn || globalThis.fetch;
-  const data = await request(fetchFn, LEADERBOARD_URL, { method: 'GET' }, opts.timeoutMs || FETCH_TIMEOUT_MS);
+  const chapter = chapterKey(ctx.state.settings.chapter);
+  if (!chapter) throw new Error('No chapter');
+  const url = `${LEADERBOARD_URL}?chapter=${encodeURIComponent(chapter)}`;
+  const data = await request(fetchFn, url, { method: 'GET' }, opts.timeoutMs || FETCH_TIMEOUT_MS);
   if (!data || data.ok !== true || !Array.isArray(data.rows)) throw new Error('Bad response');
   const rows = dedupeRows(data.rows.slice(0, 500).map(cleanBoardRow).filter(Boolean));
   const at = opts.now ?? Date.now();
-  ctx.state.leaderboard.cache = { rows, at };
+  ctx.state.leaderboard.cache = { rows, at, chapter };
   ctx.save();
   return { rows, at };
 }
